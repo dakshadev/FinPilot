@@ -4,8 +4,8 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata = {
-  title: "FinPilot | Personal Finance Mini Dashboard",
-  description: "A stateless personal finance mini dashboard built with Next.js.",
+  title: "FinPilot | Personal Finance Dashboard",
+  description: "A Supabase-backed personal finance dashboard with Google OAuth.",
 };
 
 export default function RootLayout({ children }) {

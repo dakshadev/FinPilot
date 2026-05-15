@@ -1,108 +1,108 @@
-# FinPilot – Stateless Personal Finance Mini Dashboard
+# FinPilot
 
-FinPilot is a modern stateless personal finance dashboard built using Next.js, React, Tailwind CSS, Recharts, and lucide-react. The application allows users to temporarily track income and expense transactions, view financial summaries, analyze spending by category, and interact with a clean finance SaaS-style dashboard.
+FinPilot is a premium personal finance dashboard built with Next.js, React, Tailwind CSS, Recharts, lucide-react, and Supabase. Users sign in with Google, then manage income and expense transactions stored in PostgreSQL with Supabase Row Level Security.
 
-This project was developed as part of the **Modern Application Development – CSD303A Assignment Part 2: Full Stack Application Mini Project**.
-
----
+This project was developed as part of the **Modern Application Development - CSD303A Assignment Part 2: Full Stack Application Mini Project**.
 
 ## Live Demo
 
 Deployed Website:  
 https://fin-pilot-mu.vercel.app/
 
----
-
 ## Project Overview
 
-FinPilot is designed for users who want a quick and simple way to understand their income, expenses, balance, and spending patterns without creating an account or connecting a bank account.
+FinPilot helps users track income, expenses, balance, and spending patterns in a clean finance dashboard. The app now uses Supabase for Google OAuth authentication and persistent transaction storage, so each user only sees their own saved financial records.
 
-The application works as a fully functional demo during the current browser session. All data is stored temporarily using React state and intentionally resets when the page is refreshed.
+## Features
 
----
-
-## Problem Statement
-
-Many personal finance applications require user registration, bank account linking, databases, or complex setup before users can start tracking their money. This creates friction for users who only want to quickly test or understand a budgeting workflow.
-
-FinPilot solves this by providing a lightweight, visually polished, and easy-to-use personal finance dashboard where users can add temporary income and expense transactions, view balance summaries, analyze spending categories, and explore financial insights without any login or persistent storage.
-
----
-
-## Objectives
-
-- To design a modern and responsive finance dashboard.
-- To implement transaction creation, deletion, filtering, and summary calculations.
-- To provide visual spending analysis using charts.
-- To demonstrate frontend development using React and Next.js.
-- To simulate temporary financial data handling using React state.
-- To deploy the application successfully using Vercel.
-
----
-
-## Features Implemented
-
-### Transaction Management
-
-- Add income and expense transactions.
-- Enter transaction title, amount, type, category, and date.
-- Delete transactions from the current session.
-- Filter transactions by:
-  - All
-  - Income
-  - Expense
-
-### Dashboard Summary
-
-The dashboard displays:
-
-- Total Balance
-- Total Income
-- Total Expenses
-- Number of Transactions
-
-### Category Analytics
-
-- Expense breakdown by category.
-- Donut chart visualization using Recharts.
-- Category-wise spending summary.
-
-### Monthly Summary
-
-- Monthly income overview.
-- Monthly expense overview.
-- Net flow calculation.
-
-### Demo Controls
-
-- Load demo data.
-- Clear all data.
-- Demo mode note showing that data resets on refresh.
-
-### User Experience
-
-- Friendly form validation.
-- Helpful empty states.
-- Responsive layout for desktop and mobile.
-- Clean card-based design.
-- Modern finance SaaS-style interface.
-- Optional dark mode toggle.
-
----
+- Google OAuth login through Supabase Auth
+- PostgreSQL-backed transaction storage in `public.transactions`
+- Row Level Security-friendly CRUD for the authenticated user's transactions
+- Add, delete, clear, and load demo transactions
+- Filter transactions by All, Income, or Expense
+- View balance, income, expenses, and transaction count cards
+- Explore expense category analytics with Recharts
+- Review the current monthly income, expenses, and net flow
+- Friendly validation, loading, empty, success, and error states
+- Responsive finance dashboard UI with optional dark mode
 
 ## Tech Stack
 
 | Area | Technology Used |
 |---|---|
-| Framework | Next.js |
+| Framework | Next.js App Router |
 | Frontend Library | React |
 | Styling | Tailwind CSS |
 | Charts | Recharts |
 | Icons | lucide-react |
-| State Handling | React `useState` |
+| Authentication | Supabase Auth with Google OAuth |
+| Database | Supabase PostgreSQL |
 | Deployment | Vercel |
 
----
+## Environment Variables
+
+Create `.env.local` locally and configure these values in Vercel:
+
+```bash
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
+NEXT_PUBLIC_SITE_URL=
+```
+
+For production, set `NEXT_PUBLIC_SITE_URL` to:
+
+```bash
+https://fin-pilot-mu.vercel.app
+```
+
+## Supabase Setup Note
+
+FinPilot expects this table to exist:
+
+```sql
+create table public.transactions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  title text not null,
+  amount numeric not null,
+  type text not null check (type in ('income', 'expense')),
+  category text not null,
+  transaction_date date not null,
+  notes text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.transactions enable row level security;
+
+create policy "Users can read own transactions"
+on public.transactions for select
+to authenticated
+using (auth.uid() = user_id);
+
+create policy "Users can insert own transactions"
+on public.transactions for insert
+to authenticated
+with check (auth.uid() = user_id);
+
+create policy "Users can update own transactions"
+on public.transactions for update
+to authenticated
+using (auth.uid() = user_id)
+with check (auth.uid() = user_id);
+
+create policy "Users can delete own transactions"
+on public.transactions for delete
+to authenticated
+using (auth.uid() = user_id);
+```
+
+Enable Google as an auth provider in Supabase. Add these redirect URLs in Supabase Auth settings:
+
+```text
+http://localhost:3000/auth/callback
+https://fin-pilot-mu.vercel.app/auth/callback
+```
 
 ## Frontend Implementation
 
@@ -112,24 +112,31 @@ Tailwind CSS is used for styling to create a clean, polished, and mobile-friendl
 
 Key frontend sections include:
 
-- Header section
+- Google login screen
+- Header and user profile controls
 - Summary cards
 - Add transaction form
 - Expense category chart
 - Monthly summary section
-- Transaction list
-- Empty states
-- Demo data controls
+- Transaction list and filters
+- Empty, loading, success, and error states
+- Demo data and clear-all controls
 
----
+## Run Locally
 
-## Backend / State Handling
+```bash
+npm install
+npm run dev
+```
 
-This project is intentionally designed as a stateless prototype.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-Instead of using a traditional backend server, FinPilot handles temporary application data using React state. This allows the application to behave like a working finance dashboard during the current browser session.
+## Deploy on Vercel
 
-Data is managed using:
+1. Push this project to a Git repository.
+2. Import the repository in Vercel.
+3. Add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and `NEXT_PUBLIC_SITE_URL`.
+4. Keep the default Next.js build settings.
+5. Deploy.
 
-```js
-useState()
+FinPilot never uses a Supabase service role key in the frontend. Access to transactions is enforced by Supabase Auth and Row Level Security.
