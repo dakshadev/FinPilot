@@ -55,6 +55,14 @@ For production, set `NEXT_PUBLIC_SITE_URL` to:
 https://fin-pilot-mu.vercel.app
 ```
 
+Set `NEXT_PUBLIC_SUPABASE_URL` to the Supabase project URL, not the REST endpoint. It should look like:
+
+```bash
+https://your-project-ref.supabase.co
+```
+
+Do not use a value ending in `/rest/v1`.
+
 ## Supabase Setup Note
 
 FinPilot expects this table to exist:
