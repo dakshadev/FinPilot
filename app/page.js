@@ -215,6 +215,12 @@ export default function Home() {
 
     loadSession();
 
+    const authError = new URLSearchParams(window.location.search).get("auth_error");
+    if (authError) {
+      setErrorMessage(authError);
+      window.history.replaceState({}, "", window.location.pathname);
+    }
+
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, nextSession) => {
